@@ -7,19 +7,32 @@ yalnizca konsola bilgi yazar.
 
 from __future__ import annotations
 
+import json
 import smtplib
 import ssl
+import urllib.request
 from email.message import EmailMessage
+from typing import Any, Callable
 
 from config import FactoryConfig
 
 
 class EmailNotifier:
-    def __init__(self, config: FactoryConfig) -> None:
+    def __init__(
+        self,
+        config: FactoryConfig,
+        *,
+        opener: Callable[..., Any] | None = None,
+    ) -> None:
         self._config = config
+        self._opener = opener or urllib.request.urlopen
 
     @property
-    def is_configured(self) -> bool:
+    def has_webhook(self) -> bool:
+        return bool(self._config.mail_webhook_url and self._config.alert_email_to)
+
+    @property
+    def has_smtp(self) -> bool:
         return bool(
             self._config.smtp_host
             and self._config.smtp_user
@@ -27,12 +40,62 @@ class EmailNotifier:
             and self._config.alert_email_to
         )
 
+    @property
+    def is_configured(self) -> bool:
+        return self.has_webhook or self.has_smtp
+
     def send(self, *, subject: str, body: str) -> bool:
-        """E-posta gonderir. 587 (STARTTLS) ve 465 (SMTP_SSL) arasinda otomatik yedek gecis yapar."""
+        """E-posta gonderir. Oncelikle HTTPS Webhook (port 443), yoksa SMTP (587/465) kullanir."""
         if not self.is_configured:
-            print(f"[EmailNotifier] SMTP ayarlari eksik; mail atlandi. Konu: {subject}")
+            print(f"[EmailNotifier] Mail ayarlari eksik; mail atlandi. Konu: {subject}")
             return False
 
+        if self.has_webhook:
+            if self._send_via_webhook(subject=subject, body=body):
+                return True
+            if not self.has_smtp:
+                return False
+            print("[EmailNotifier] Webhook basarisiz; SMTP yedegine geciliyor...")
+
+        return self._send_via_smtp(subject=subject, body=body)
+
+    def _send_via_webhook(self, *, subject: str, body: str) -> bool:
+        payload = {
+            "token": self._config.mail_webhook_token,
+            "to": self._config.alert_email_to,
+            "subject": subject,
+            "body": body,
+        }
+        data = json.dumps(payload, ensure_ascii=False).encode("utf-8")
+        req = urllib.request.Request(
+            self._config.mail_webhook_url,
+            data=data,
+            headers={"Content-Type": "application/json; charset=utf-8"},
+            method="POST",
+        )
+        try:
+            with self._opener(req, timeout=25) as resp:
+                status = getattr(resp, "status", 200)
+                resp_text = resp.read().decode("utf-8", errors="ignore").strip()
+            if status >= 400:
+                print(f"[EmailNotifier] Webhook HTTP {status}: {resp_text[:200]}")
+                return False
+            # Google Apps Script JSON yaniti donduyse ok:false kontrolu yap
+            if resp_text.startswith("{"):
+                parsed = json.loads(resp_text)
+                if parsed.get("ok") is False:
+                    print(f"[EmailNotifier] Webhook hatasi: {parsed.get('error', resp_text[:200])}")
+                    return False
+            print(
+                f"[EmailNotifier] Mail gonderildi (HTTPS Webhook) -> "
+                f"{self._config.alert_email_to} ({subject})"
+            )
+            return True
+        except Exception as exc:
+            print(f"[EmailNotifier] Webhook gonderilemedi: {exc}")
+            return False
+
+    def _send_via_smtp(self, *, subject: str, body: str) -> bool:
         msg = EmailMessage()
         msg["Subject"] = subject
         msg["From"] = self._config.smtp_user

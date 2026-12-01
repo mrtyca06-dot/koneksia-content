@@ -119,6 +119,8 @@ class FactoryConfig:
     alert_email_to: str
     notify_on_success: bool
     gemini_fallback_models: tuple[str, ...] = DEFAULT_FALLBACK_MODELS
+    mail_webhook_url: str = ""
+    mail_webhook_token: str = ""
 
     @classmethod
     def from_env(cls, repo_root: Path | None = None) -> "FactoryConfig":
@@ -150,4 +152,6 @@ class FactoryConfig:
             smtp_pass=os.getenv("SMTP_PASS", "").strip(),
             alert_email_to=os.getenv("ALERT_EMAIL_TO", "muratyuca@gmail.com").strip() or "muratyuca@gmail.com",
             notify_on_success=_env_bool("NOTIFY_ON_SUCCESS", True),
+            mail_webhook_url=os.getenv("MAIL_WEBHOOK_URL", "").strip(),
+            mail_webhook_token=os.getenv("MAIL_WEBHOOK_TOKEN", "").strip(),
         )
