@@ -37,7 +37,8 @@ jobs:
       - name: AI Soru Fabrikasini calistir (Watchdog + Checkpoint + E-posta)
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-          GEMINI_MODEL: ${{ vars.GEMINI_MODEL || 'gemini-2.5-flash' }}
+          GEMINI_MODEL: ${{ vars.GEMINI_MODEL || 'gemini-3.8-flash' }}
+          GEMINI_FALLBACK_MODELS: ${{ vars.GEMINI_FALLBACK_MODELS || 'gemini-3.8-flash-lite,gemini-2.5-flash-lite,gemini-2.5-flash' }}
           TARGET_QUESTIONS_PER_RUN: ${{ github.event.inputs.target_questions || '20' }}
           BATCH_SIZE: "5"
           API_TIMEOUT_SECONDS: "45"
