@@ -72,6 +72,21 @@ def _env_bool(name: str, default: bool) -> bool:
     return raw in {"1", "true", "yes", "on", "evet"}
 
 
+def _env_csv(name: str, default: tuple[str, ...]) -> tuple[str, ...]:
+    raw = os.getenv(name, "").strip()
+    if not raw:
+        return default
+    items = tuple(part.strip() for part in raw.split(",") if part.strip())
+    return items or default
+
+
+DEFAULT_FALLBACK_MODELS: tuple[str, ...] = (
+    "gemini-3.8-flash-lite",
+    "gemini-2.5-flash-lite",
+    "gemini-2.5-flash",
+)
+
+
 @dataclass(frozen=True)
 class FactoryConfig:
     repo_root: Path
@@ -103,6 +118,7 @@ class FactoryConfig:
     smtp_pass: str
     alert_email_to: str
     notify_on_success: bool
+    gemini_fallback_models: tuple[str, ...] = DEFAULT_FALLBACK_MODELS
 
     @classmethod
     def from_env(cls, repo_root: Path | None = None) -> "FactoryConfig":
@@ -116,7 +132,8 @@ class FactoryConfig:
             manifest_path=cdn_dir / "manifest.json",
             state_path=cdn_dir / "state.json",
             gemini_api_key=os.getenv("GEMINI_API_KEY", "").strip(),
-            gemini_model=os.getenv("GEMINI_MODEL", "gemini-2.5-flash").strip() or "gemini-2.5-flash",
+            gemini_model=os.getenv("GEMINI_MODEL", "gemini-3.8-flash").strip() or "gemini-3.8-flash",
+            gemini_fallback_models=_env_csv("GEMINI_FALLBACK_MODELS", DEFAULT_FALLBACK_MODELS),
             target_questions_per_run=max(1, _env_int("TARGET_QUESTIONS_PER_RUN", 20)),
             batch_size=max(1, min(20, _env_int("BATCH_SIZE", 5))),
             api_timeout_seconds=max(10, _env_int("API_TIMEOUT_SECONDS", 45)),

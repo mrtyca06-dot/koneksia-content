@@ -6,9 +6,23 @@ import json
 import time
 import urllib.error
 import urllib.request
-from typing import Any
+from typing import Any, Callable
 
 from config import FactoryConfig
+
+
+_RETRYABLE_HTTP_CODES = {429, 500, 502, 503, 504}
+_FALLBACK_HTTP_CODES = {404, 429, 500, 502, 503, 504}
+_EXCLUDED_DISCOVERY_KEYWORDS = (
+    "embedding",
+    "tts",
+    "image",
+    "audio",
+    "vision",
+    "live",
+    "robotics",
+    "computer-use",
+)
 
 
 _MODE_DESCRIPTIONS: dict[str, str] = {
@@ -31,9 +45,29 @@ class GeminiApiError(RuntimeError):
     """Gemini API cagrisi basarisiz oldugunda firlatilir."""
 
 
+class _FallbackCandidateError(Exception):
+    def __init__(self, original: GeminiApiError) -> None:
+        super().__init__(str(original))
+        self.original = original
+
+
 class GeminiQuestionClient:
-    def __init__(self, config: FactoryConfig) -> None:
+    def __init__(
+        self,
+        config: FactoryConfig,
+        *,
+        opener: Callable[..., Any] | None = None,
+        sleep_fn: Callable[[float], None] | None = None,
+    ) -> None:
         self._config = config
+        self._opener = opener or urllib.request.urlopen
+        self._sleep = sleep_fn or time.sleep
+        self._active_model: str = config.gemini_model
+        self._discovered_models: list[str] | None = None
+
+    @property
+    def active_model(self) -> str:
+        return self._active_model
 
     def generate_batch(
         self,
@@ -54,11 +88,6 @@ class GeminiQuestionClient:
             count=count,
             recent_examples=recent_examples,
         )
-
-        url = (
-            f"https://generativelanguage.googleapis.com/v1beta/models/"
-            f"{self._config.gemini_model}:generateContent?key={self._config.gemini_api_key}"
-        )
         payload = {
             "contents": [{"parts": [{"text": prompt}]}],
             "generationConfig": {
@@ -68,7 +97,63 @@ class GeminiQuestionClient:
         }
         body = json.dumps(payload).encode("utf-8")
 
+        candidates = self._candidate_models()
+        tried: set[str] = set()
         last_err: Exception | None = None
+
+        def _try_models(model_list: list[str]) -> list[dict[str, Any]] | None:
+            nonlocal last_err
+            for model_name in model_list:
+                if model_name in tried:
+                    continue
+                tried.add(model_name)
+                try:
+                    result = self._call_single_model(model_name, body)
+                    if model_name != self._active_model:
+                        print(f"[Gemini] Yedek modele gecildi ve basarili oldu: {model_name}", flush=True)
+                    self._active_model = model_name
+                    return result
+                except _FallbackCandidateError as exc:
+                    last_err = exc.original
+                    print(
+                        f"[Gemini] Model '{model_name}' basarisiz ({exc.original}). "
+                        "Sonraki yedek model deneniyor...",
+                        flush=True,
+                    )
+                    continue
+            return None
+
+        result = _try_models(candidates)
+        if result is not None:
+            return result
+
+        # Tum tanimli modeller 404/429/503 verdiyse API'deki aktif Flash modellerini otomatik kesfet.
+        discovered = self._discover_flash_models(exclude=tried)
+        if discovered:
+            print(f"[Gemini] Otomatik kesfedilen yedek modeller deneniyor: {', '.join(discovered)}", flush=True)
+            result = _try_models(discovered)
+            if result is not None:
+                return result
+
+        raise last_err or GeminiApiError("Tum Gemini modelleri basarisiz oldu.")
+
+    def _candidate_models(self) -> list[str]:
+        ordered = [self._active_model, self._config.gemini_model, *self._config.gemini_fallback_models]
+        result: list[str] = []
+        for m in ordered:
+            cleaned = m.strip()
+            if cleaned.startswith("models/"):
+                cleaned = cleaned[len("models/") :]
+            if cleaned and cleaned not in result:
+                result.append(cleaned)
+        return result
+
+    def _call_single_model(self, model_name: str, body: bytes) -> list[dict[str, Any]]:
+        url = (
+            f"https://generativelanguage.googleapis.com/v1beta/models/"
+            f"{model_name}:generateContent?key={self._config.gemini_api_key}"
+        )
+        last_err: GeminiApiError | None = None
         for attempt in range(1, 3):
             req = urllib.request.Request(
                 url,
@@ -77,7 +162,7 @@ class GeminiQuestionClient:
                 method="POST",
             )
             try:
-                with urllib.request.urlopen(
+                with self._opener(
                     req,
                     timeout=self._config.api_timeout_seconds,
                 ) as resp:
@@ -85,19 +170,56 @@ class GeminiQuestionClient:
                 return self._parse_response(raw)
             except urllib.error.HTTPError as exc:
                 err_body = exc.read().decode("utf-8", errors="ignore")[:300]
-                last_err = GeminiApiError(f"HTTP {exc.code}: {err_body}")
-                if exc.code in {429, 500, 503} and attempt == 1:
-                    time.sleep(3)
+                last_err = GeminiApiError(f"[{model_name}] HTTP {exc.code}: {err_body}")
+                if exc.code in _RETRYABLE_HTTP_CODES and attempt == 1:
+                    self._sleep(2)
                     continue
+                if exc.code in _FALLBACK_HTTP_CODES:
+                    raise _FallbackCandidateError(last_err) from exc
                 raise last_err from exc
             except (urllib.error.URLError, TimeoutError, OSError) as exc:
-                last_err = GeminiApiError(f"Ag/Timeout hatasi: {exc}")
+                last_err = GeminiApiError(f"[{model_name}] Ag/Timeout hatasi: {exc}")
                 if attempt == 1:
-                    time.sleep(2)
+                    self._sleep(2)
                     continue
-                raise last_err from exc
+                raise _FallbackCandidateError(last_err) from exc
 
-        raise last_err or GeminiApiError("Bilinmeyen Gemini API hatasi.")
+        raise _FallbackCandidateError(last_err or GeminiApiError(f"[{model_name}] Bilinmeyen hata."))
+
+    def _discover_flash_models(self, *, exclude: set[str]) -> list[str]:
+        if self._discovered_models is None:
+            self._discovered_models = self._fetch_available_flash_models()
+        return [m for m in self._discovered_models if m not in exclude][:3]
+
+    def _fetch_available_flash_models(self) -> list[str]:
+        url = f"https://generativelanguage.googleapis.com/v1beta/models?key={self._config.gemini_api_key}"
+        req = urllib.request.Request(url, method="GET")
+        try:
+            with self._opener(req, timeout=min(20, self._config.api_timeout_seconds)) as resp:
+                data = json.loads(resp.read().decode("utf-8"))
+        except Exception as exc:
+            print(f"[Gemini] Model kesfi basarisiz: {exc}", flush=True)
+            return []
+
+        found: list[str] = []
+        for item in data.get("models") or []:
+            if not isinstance(item, dict):
+                continue
+            methods = item.get("supportedGenerationMethods") or []
+            if "generateContent" not in methods:
+                continue
+            raw_name = str(item.get("name") or "")
+            short_name = raw_name[len("models/") :] if raw_name.startswith("models/") else raw_name
+            lower = short_name.lower()
+            if "gemini" not in lower or "flash" not in lower:
+                continue
+            if any(bad in lower for bad in _EXCLUDED_DISCOVERY_KEYWORDS):
+                continue
+            found.append(short_name)
+
+        # Lite ve yeni surumlere oncelik ver (yogunlukta genelde en kararli olanlar).
+        found.sort(key=lambda name: ("lite" not in name.lower(), name), reverse=False)
+        return found
 
     def _build_prompt(
         self,
