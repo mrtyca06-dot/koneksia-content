@@ -81,9 +81,9 @@ def _env_csv(name: str, default: tuple[str, ...]) -> tuple[str, ...]:
 
 
 DEFAULT_FALLBACK_MODELS: tuple[str, ...] = (
+    "gemini-3.1-flash-lite",
+    "gemini-3.5-flash-lite",
     "gemini-3.8-flash-lite",
-    "gemini-2.5-flash-lite",
-    "gemini-2.5-flash",
 )
 
 

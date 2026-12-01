@@ -8,6 +8,7 @@ yalnizca konsola bilgi yazar.
 from __future__ import annotations
 
 import smtplib
+import ssl
 from email.message import EmailMessage
 
 from config import FactoryConfig
@@ -27,7 +28,7 @@ class EmailNotifier:
         )
 
     def send(self, *, subject: str, body: str) -> bool:
-        """E-posta gonderir. Basariliysa True, ayar yoksa/hataliysa False doner."""
+        """E-posta gonderir. 587 (STARTTLS) ve 465 (SMTP_SSL) arasinda otomatik yedek gecis yapar."""
         if not self.is_configured:
             print(f"[EmailNotifier] SMTP ayarlari eksik; mail atlandi. Konu: {subject}")
             return False
@@ -38,22 +39,52 @@ class EmailNotifier:
         msg["To"] = self._config.alert_email_to
         msg.set_content(body)
 
-        try:
-            with smtplib.SMTP(
-                self._config.smtp_host,
-                self._config.smtp_port,
-                timeout=20,
-            ) as server:
-                server.ehlo()
-                server.starttls()
-                server.ehlo()
-                server.login(self._config.smtp_user, self._config.smtp_pass)
-                server.send_message(msg)
-            print(f"[EmailNotifier] Mail gonderildi -> {self._config.alert_email_to} ({subject})")
-            return True
-        except Exception as exc:
-            print(f"[EmailNotifier] Mail gonderilemedi: {exc}")
-            return False
+        smtp_pass = self._config.smtp_pass.replace(" ", "").strip()
+        ssl_ctx = ssl.create_default_context()
+
+        # Oncelikli mod: 465 ise SMTP_SSL, degilse STARTTLS; basarisiz olursa diger porta otomatik yedek gecis.
+        attempts: list[tuple[str, int]] = (
+            [("ssl", 465), ("starttls", 587)]
+            if self._config.smtp_port == 465
+            else [("starttls", self._config.smtp_port), ("ssl", 465)]
+        )
+
+        last_exc: Exception | None = None
+        for mode, port in attempts:
+            try:
+                if mode == "ssl":
+                    with smtplib.SMTP_SSL(
+                        self._config.smtp_host,
+                        port,
+                        timeout=20,
+                        context=ssl_ctx,
+                    ) as server:
+                        server.ehlo()
+                        server.login(self._config.smtp_user, smtp_pass)
+                        server.send_message(msg)
+                else:
+                    with smtplib.SMTP(
+                        self._config.smtp_host,
+                        port,
+                        timeout=20,
+                    ) as server:
+                        server.ehlo()
+                        server.starttls(context=ssl_ctx)
+                        server.ehlo()
+                        server.login(self._config.smtp_user, smtp_pass)
+                        server.send_message(msg)
+                print(
+                    f"[EmailNotifier] Mail gonderildi ({mode.upper()}:{port}) -> "
+                    f"{self._config.alert_email_to} ({subject})"
+                )
+                return True
+            except Exception as exc:
+                last_exc = exc
+                print(f"[EmailNotifier] {mode.upper()}:{port} denemesi basarisiz ({exc})")
+                continue
+
+        print(f"[EmailNotifier] Mail gonderilemedi: {last_exc}")
+        return False
 
     def notify_stall_recovery(
         self,
