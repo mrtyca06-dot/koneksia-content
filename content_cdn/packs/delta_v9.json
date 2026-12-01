@@ -1,0 +1,76 @@
+{
+  "version": 9,
+  "updated_at": "2026-12-01T17:46:01Z",
+  "cards": [
+    {
+      "id": "ai_nongkrong_dare_v9_0001",
+      "mode": "nongkrong",
+      "tier": "bold_premium",
+      "difficulty": "dare",
+      "focus": "general",
+      "template_text": "Coba bayangin 5 tahun lagi, lo bakal ada di titik mana yang paling beda sama diri lo sekarang? Berani ceritain satu perubahan drastis yang pengen banget lo wujudin?",
+      "template_text_tr": "Şimdi 5 yıl sonrasını hayal et, şu anki halinden en farklı noktada nerede olacaksın? Gerçekleştirmeyi çok istediğin o radikal değişimi anlatmaya cesaretin var mı?",
+      "required_slots": [],
+      "regional_tag": "umum",
+      "is_user_submitted": false,
+      "content_version": 9,
+      "is_active": true
+    },
+    {
+      "id": "ai_nongkrong_dare_v9_0002",
+      "mode": "nongkrong",
+      "tier": "bold_premium",
+      "difficulty": "dare",
+      "focus": "general",
+      "template_text": "Lima tahun ke depan, kira-kira sifat apa dari diri lo yang paling pengen lo buang jauh-jauh biar hidup lebih tenang? Ngaku sekarang!",
+      "template_text_tr": "Önümüzdeki beş yıl içinde, hayatının daha huzurlu olması için kendinden tamamen atmak istediğin huyun nedir? Şimdi itiraf et!",
+      "required_slots": [],
+      "regional_tag": "umum",
+      "is_user_submitted": false,
+      "content_version": 9,
+      "is_active": true
+    },
+    {
+      "id": "ai_nongkrong_dare_v9_0003",
+      "mode": "nongkrong",
+      "tier": "bold_premium",
+      "difficulty": "dare",
+      "focus": "general",
+      "template_text": "Kalau 5 tahun lagi lo harus pindah ke luar negeri sendirian buat ngejar karier, hal paling berat apa yang bakal bikin lo galau ninggalin hidup lo yang sekarang?",
+      "template_text_tr": "Eğer 5 yıl sonra kariyerin için tek başına yurt dışına taşınman gerekirse, şu anki hayatını bırakırken seni en çok üzecek/kararsız bırakacak şey ne olurdu?",
+      "required_slots": [],
+      "regional_tag": "jaksel",
+      "is_user_submitted": false,
+      "content_version": 9,
+      "is_active": true
+    },
+    {
+      "id": "ai_nongkrong_dare_v9_0004",
+      "mode": "nongkrong",
+      "tier": "bold_premium",
+      "difficulty": "dare",
+      "focus": "general",
+      "template_text": "Tulis satu target besar di kertas yang lo yakin 5 tahun lagi bakal tercapai, terus kasih liat ke semua orang. Berani nggak kasih tau rahasia itu?",
+      "template_text_tr": "5 yıl içinde başaracağına emin olduğun büyük bir hedefini bir kağıda yaz ve herkese göster. Bu sırrını açıklamaya cesaretin var mı?",
+      "required_slots": [],
+      "regional_tag": "umum",
+      "is_user_submitted": false,
+      "content_version": 9,
+      "is_active": true
+    },
+    {
+      "id": "ai_nongkrong_dare_v9_0005",
+      "mode": "nongkrong",
+      "tier": "bold_premium",
+      "difficulty": "dare",
+      "focus": "general",
+      "template_text": "5 tahun lagi, lo pengen dikenal sebagai sosok yang gimana di mata orang-orang terdekat lo? Sebutin satu hal yang harus lo lakuin mulai hari ini biar itu terwujud!",
+      "template_text_tr": "5 yıl sonra en yakınlarının gözünde nasıl biri olarak tanınmak istersin? Bunun gerçekleşmesi için bugünden itibaren yapman gereken o bir şeyi söyle!",
+      "required_slots": [],
+      "regional_tag": "umum",
+      "is_user_submitted": false,
+      "content_version": 9,
+      "is_active": true
+    }
+  ]
+}
