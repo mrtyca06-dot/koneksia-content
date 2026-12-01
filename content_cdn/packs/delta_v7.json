@@ -1,0 +1,76 @@
+{
+  "version": 7,
+  "updated_at": "2026-12-01T17:20:25Z",
+  "cards": [
+    {
+      "id": "ai_nongkrong_warm_v7_0001",
+      "mode": "nongkrong",
+      "tier": "standard",
+      "difficulty": "warm",
+      "focus": "general",
+      "template_text": "Kalau tiba-tiba ada tiket pesawat gratis ke destinasi mana pun tapi harus berangkat dalam satu jam ke depan, kamu bakal langsung cabut atau malah panik cari alesan buat nolak?",
+      "template_text_tr": "Eğer aniden dünyanın herhangi bir yerine bedava uçak bileti çıksa ama bir saat içinde yola çıkman gerekse, hemen tüyer misin yoksa reddetmek için bahaneler üretip panik mi yaparsın?",
+      "required_slots": [],
+      "regional_tag": "umum",
+      "is_user_submitted": false,
+      "content_version": 7,
+      "is_active": true
+    },
+    {
+      "id": "ai_nongkrong_warm_v7_0002",
+      "mode": "nongkrong",
+      "tier": "standard",
+      "difficulty": "warm",
+      "focus": "general",
+      "template_text": "Apa sih momen liburan paling absurd atau di luar rencana yang akhirnya malah jadi memori paling ikonik dalam hidupmu sampai sekarang?",
+      "template_text_tr": "Şu ana kadar yaşadığın en absürt veya plan dışı gelişen tatil anın hangisi; hani şu anıları düşününce hala efsane dediğin?",
+      "required_slots": [],
+      "regional_tag": "umum",
+      "is_user_submitted": false,
+      "content_version": 7,
+      "is_active": true
+    },
+    {
+      "id": "ai_nongkrong_warm_v7_0003",
+      "mode": "nongkrong",
+      "tier": "standard",
+      "difficulty": "warm",
+      "focus": "general",
+      "template_text": "Jujur deh, lo tipe yang kalau lagi liburan harus serba terencana sampai detail, atau tipe yang bangun tidur terus mikir, 'Hari ini enaknya ke mana ya?'",
+      "template_text_tr": "Dürüst ol, tatilde her şeyi en ince detayına kadar planlayan tiplerden misin, yoksa uyanıp 'Bugün nereye gitsek acaba?' diye spontane takılanlardan mı?",
+      "required_slots": [],
+      "regional_tag": "jaksel",
+      "is_user_submitted": false,
+      "content_version": 7,
+      "is_active": true
+    },
+    {
+      "id": "ai_nongkrong_warm_v7_0004",
+      "mode": "nongkrong",
+      "tier": "standard",
+      "difficulty": "warm",
+      "focus": "general",
+      "template_text": "Kalau ada kesempatan buat ngajak satu orang di meja ini buat ikutan petualangan solo trip yang nggak terencana, lo bakal pilih siapa dan kenapa?",
+      "template_text_tr": "Buradaki herhangi birini hiç planı olmayan bir solo seyahate (tek başına seyahat) çıkarmak istesen, kimi seçerdin ve neden?",
+      "required_slots": [],
+      "regional_tag": "umum",
+      "is_user_submitted": false,
+      "content_version": 7,
+      "is_active": true
+    },
+    {
+      "id": "ai_nongkrong_warm_v7_0005",
+      "mode": "nongkrong",
+      "tier": "standard",
+      "difficulty": "warm",
+      "focus": "general",
+      "template_text": "Pernah nggak lo ngerasa kayak orang asing di suatu tempat, tapi malah justru di momen itu lo ngerasa paling 'hidup' dan bebas dari beban?",
+      "template_text_tr": "Daha önce hiç bilmediğin bir yerde kendini yabancı gibi hissettin mi? Hani o an, hayatının en 'canlı' ve tüm yüklerinden arınmış hissettiğin o anı yaşadın mı?",
+      "required_slots": [],
+      "regional_tag": "umum",
+      "is_user_submitted": false,
+      "content_version": 7,
+      "is_active": true
+    }
+  ]
+}
