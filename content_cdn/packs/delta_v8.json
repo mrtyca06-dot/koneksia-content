@@ -1,0 +1,76 @@
+{
+  "version": 8,
+  "updated_at": "2026-12-01T17:27:43Z",
+  "cards": [
+    {
+      "id": "ai_nongkrong_spicy_v8_0001",
+      "mode": "nongkrong",
+      "tier": "standard",
+      "difficulty": "spicy",
+      "focus": "general",
+      "template_text": "Kira-kira 5 tahun lagi, versi diri kamu yang paling kamu harepin bakal terwujud itu kayak gimana? Apa satu sifat lama yang harus banget kamu buang biar itu kejadian?",
+      "template_text_tr": "Bundan 5 yıl sonra, olmasını umduğun en iyi versiyonun nasıl bir şey? O versiyona ulaşmak için kesinlikle terk etmen gereken eski bir huyun nedir?",
+      "required_slots": [],
+      "regional_tag": "umum",
+      "is_user_submitted": false,
+      "content_version": 8,
+      "is_active": true
+    },
+    {
+      "id": "ai_nongkrong_spicy_v8_0002",
+      "mode": "nongkrong",
+      "tier": "standard",
+      "difficulty": "spicy",
+      "focus": "general",
+      "template_text": "Jujur deh, ada nggak ketakutan terbesar lo soal masa depan yang sampai sekarang cuma berani lo simpen sendiri dan nggak pernah lo ceritain ke siapa pun?",
+      "template_text_tr": "Dürüst ol, geleceğe dair bugüne kadar sadece kendine sakladığın ve kimseye anlatmaya cesaret edemediğin en büyük korkun nedir?",
+      "required_slots": [],
+      "regional_tag": "jaksel",
+      "is_user_submitted": false,
+      "content_version": 8,
+      "is_active": true
+    },
+    {
+      "id": "ai_nongkrong_spicy_v8_0003",
+      "mode": "nongkrong",
+      "tier": "standard",
+      "difficulty": "spicy",
+      "focus": "general",
+      "template_text": "Kalau 5 tahun lagi hidup lo jadi film, menurut lo konflik utama apa yang bakal jadi titik balik paling gede buat karakter lo?",
+      "template_text_tr": "5 yıl sonra hayatın bir film olsaydı, karakterin için en büyük dönüm noktası olacak ana çatışma ne olurdu?",
+      "required_slots": [],
+      "regional_tag": "umum",
+      "is_user_submitted": false,
+      "content_version": 8,
+      "is_active": true
+    },
+    {
+      "id": "ai_nongkrong_spicy_v8_0004",
+      "mode": "nongkrong",
+      "tier": "standard",
+      "difficulty": "spicy",
+      "focus": "general",
+      "template_text": "Apa satu pencapaian yang hari ini masih kedengeran mustahil, tapi lo punya firasat kuat banget bakal lo capai di 5 tahun ke depan?",
+      "template_text_tr": "Bugün kulağa imkansız gelen ama 5 yıl içinde kesinlikle başaracağına dair içine güçlü bir his doğan o hedef nedir?",
+      "required_slots": [],
+      "regional_tag": "umum",
+      "is_user_submitted": false,
+      "content_version": 8,
+      "is_active": true
+    },
+    {
+      "id": "ai_nongkrong_spicy_v8_0005",
+      "mode": "nongkrong",
+      "tier": "standard",
+      "difficulty": "spicy",
+      "focus": "general",
+      "template_text": "Sebutin satu kebiasaan yang sekarang lagi lo jalanin, yang lo yakin banget bakal bikin hidup lo 5 tahun lagi jadi jauh lebih bermakna atau tenang.",
+      "template_text_tr": "Şu an yaptığın ve 5 yıl sonra hayatını çok daha anlamlı ya da huzurlu kılacağına emin olduğun o alışkanlığın nedir?",
+      "required_slots": [],
+      "regional_tag": "jaksel",
+      "is_user_submitted": false,
+      "content_version": 8,
+      "is_active": true
+    }
+  ]
+}
