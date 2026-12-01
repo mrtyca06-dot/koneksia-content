@@ -49,6 +49,8 @@ jobs:
           SMTP_PORT: ${{ secrets.SMTP_PORT || '587' }}
           SMTP_USER: ${{ secrets.SMTP_USER }}
           SMTP_PASS: ${{ secrets.SMTP_PASS }}
+          MAIL_WEBHOOK_URL: ${{ secrets.MAIL_WEBHOOK_URL }}
+          MAIL_WEBHOOK_TOKEN: ${{ secrets.MAIL_WEBHOOK_TOKEN }}
           ALERT_EMAIL_TO: ${{ secrets.ALERT_EMAIL_TO || 'muratyuca@gmail.com' }}
           NOTIFY_ON_SUCCESS: ${{ vars.NOTIFY_ON_SUCCESS || 'true' }}
         run: |
