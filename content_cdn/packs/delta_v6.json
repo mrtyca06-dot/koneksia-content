@@ -1,0 +1,76 @@
+{
+  "version": 6,
+  "updated_at": "2026-12-01T17:09:36Z",
+  "cards": [
+    {
+      "id": "ai_nongkrong_chill_v6_0001",
+      "mode": "nongkrong",
+      "tier": "standard",
+      "difficulty": "chill",
+      "focus": "general",
+      "template_text": "Kira-kira 5 tahun lagi, lo ngebayangin diri lo bakal lebih sering habisin waktu buat travelling ke tempat baru atau justru lebih betah leha-leha di rumah yang nyaman?",
+      "template_text_tr": "Sence 5 yıl sonra, kendini yeni yerler keşfetmek için seyahat ederken mi yoksa konforlu evinde dinlenirken mi daha çok hayal ediyorsun?",
+      "required_slots": [],
+      "regional_tag": "umum",
+      "is_user_submitted": false,
+      "content_version": 6,
+      "is_active": true
+    },
+    {
+      "id": "ai_nongkrong_chill_v6_0002",
+      "mode": "nongkrong",
+      "tier": "standard",
+      "difficulty": "chill",
+      "focus": "general",
+      "template_text": "Coba tebak, 5 tahun ke depan lo bakal ganti hobi yang sekarang lo tekunin sekarang, atau justru bakal makin jago dan jadi pro di bidang itu?",
+      "template_text_tr": "Tahmin et bakalım, 5 yıl içinde şu an uğraştığın hobini değiştirecek misin yoksa o alanda daha da profesyonelleşip usta mı olacaksın?",
+      "required_slots": [],
+      "regional_tag": "umum",
+      "is_user_submitted": false,
+      "content_version": 6,
+      "is_active": true
+    },
+    {
+      "id": "ai_nongkrong_chill_v6_0003",
+      "mode": "nongkrong",
+      "tier": "standard",
+      "difficulty": "chill",
+      "focus": "general",
+      "template_text": "Kalo 5 tahun lagi teknologi makin gila-gilaan, kira-kira aplikasi apa yang menurut lo paling penting buat ada di HP lo?",
+      "template_text_tr": "Eğer 5 yıl sonra teknoloji iyice çıldırırsa, sence telefonunda olması gereken en önemli uygulama ne olur?",
+      "required_slots": [],
+      "regional_tag": "jaksel",
+      "is_user_submitted": false,
+      "content_version": 6,
+      "is_active": true
+    },
+    {
+      "id": "ai_nongkrong_chill_v6_0004",
+      "mode": "nongkrong",
+      "tier": "standard",
+      "difficulty": "chill",
+      "focus": "general",
+      "template_text": "5 tahun dari sekarang, kira-kira gaya fashion atau penampilan lo bakal tetap kayak sekarang atau berubah total jadi beda banget?",
+      "template_text_tr": "5 yıl sonra, moda anlayışın ya da dış görünüşün sence şu anki gibi mi kalacak yoksa tamamen değişip başka bir şeye mi evrilecek?",
+      "required_slots": [],
+      "regional_tag": "umum",
+      "is_user_submitted": false,
+      "content_version": 6,
+      "is_active": true
+    },
+    {
+      "id": "ai_nongkrong_chill_v6_0005",
+      "mode": "nongkrong",
+      "tier": "standard",
+      "difficulty": "chill",
+      "focus": "general",
+      "template_text": "Bayangin 5 tahun lagi, apa satu skill baru yang pengen banget lo kuasai supaya hidup lo jadi lebih santai dan makin asik?",
+      "template_text_tr": "Hayal et, 5 yıl sonra hayatını daha rahat ve keyifli hale getirecek olan o yeni yetenek ne olurdu?",
+      "required_slots": [],
+      "regional_tag": "umum",
+      "is_user_submitted": false,
+      "content_version": 6,
+      "is_active": true
+    }
+  ]
+}

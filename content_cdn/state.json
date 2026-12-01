@@ -1,11 +1,11 @@
 {
-  "status": "interrupted_error",
-  "run_id": "c58df9e4d0f9",
-  "started_at_epoch": 1796144340.553637,
-  "last_heartbeat_epoch": 1796144373.4473088,
-  "last_bucket_index": 0,
-  "total_generated_lifetime": 0,
+  "status": "idle",
+  "run_id": "b4f073917d56",
+  "started_at_epoch": 1796144962.9350874,
+  "last_heartbeat_epoch": 1796144976.9549184,
+  "last_bucket_index": 1,
+  "total_generated_lifetime": 5,
   "reset_count": 2,
-  "last_error": "HTTP 503: {\n  \"error\": {\n    \"code\": 503,\n    \"message\": \"This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.\",\n    \"status\": \"UNAVAILABLE\"\n  }\n}\n",
+  "last_error": "",
   "pending_cards": []
 }
