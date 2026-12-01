@@ -1,0 +1,72 @@
+name: Koneksia AI Question Factory
+
+on:
+  schedule:
+    # Her gun UTC 20:00 (Endonezya WIB 03:00 / Turkiye 23:00) otomatik calisir.
+    - cron: "0 20 * * *"
+  workflow_dispatch:
+    inputs:
+      target_questions:
+        description: "Bu calismada uretilecek soru sayisi"
+        required: false
+        default: "20"
+      dry_run:
+        description: "Dry-run (API cagirmadan test)"
+        required: false
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+jobs:
+  generate-questions:
+    runs-on: ubuntu-latest
+    # 2. katman watchdog: Python watchdog (5 dk) bir sekilde asilirsa GitHub 10 dk'da keser.
+    timeout-minutes: 10
+
+    steps:
+      - name: Depoyu cek
+        uses: actions/checkout@v4
+
+      - name: Python 3.11 kur
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: AI Soru Fabrikasini calistir (Watchdog + Checkpoint + E-posta)
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_MODEL: ${{ vars.GEMINI_MODEL || 'gemini-2.5-flash' }}
+          TARGET_QUESTIONS_PER_RUN: ${{ github.event.inputs.target_questions || '20' }}
+          BATCH_SIZE: "5"
+          API_TIMEOUT_SECONDS: "45"
+          MAX_RUN_SECONDS: "300"
+          STALE_LOCK_SECONDS: "900"
+          CDN_BASE_URL: ${{ vars.CDN_BASE_URL || format('https://raw.githubusercontent.com/{0}/main/content_cdn', github.repository) }}
+          SMTP_HOST: ${{ secrets.SMTP_HOST || 'smtp.gmail.com' }}
+          SMTP_PORT: ${{ secrets.SMTP_PORT || '587' }}
+          SMTP_USER: ${{ secrets.SMTP_USER }}
+          SMTP_PASS: ${{ secrets.SMTP_PASS }}
+          ALERT_EMAIL_TO: ${{ secrets.ALERT_EMAIL_TO || 'muratyuca@gmail.com' }}
+          NOTIFY_ON_SUCCESS: ${{ vars.NOTIFY_ON_SUCCESS || 'true' }}
+        run: |
+          if [ "${{ github.event.inputs.dry_run }}" = "true" ]; then
+            python tool/question_factory/factory.py --dry-run
+          else
+            python tool/question_factory/factory.py
+          fi
+
+      - name: Yeni paketleri ve checkpoint durumunu kaydet
+        # Timeout veya hata olsa bile kaldigi yerin (state.json) kaybolmamasi icin always() kullanilir.
+        if: always()
+        run: |
+          git config user.name "koneksia-question-bot"
+          git config user.email "bot@koneksia.app"
+          git add content_cdn/
+          if ! git diff --cached --quiet; then
+            git commit -m "chore(content): soru fabrikasi otomatik guncelleme / checkpoint"
+            git push
+          else
+            echo "Commit edilecek degisiklik yok."
+          fi
