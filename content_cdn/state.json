@@ -1,0 +1,11 @@
+{
+  "status": "interrupted_error",
+  "run_id": "b1627df2e382",
+  "started_at_epoch": 1796144181.8702185,
+  "last_heartbeat_epoch": 1796144182.2765903,
+  "last_bucket_index": 0,
+  "total_generated_lifetime": 0,
+  "reset_count": 1,
+  "last_error": "HTTP 404: {\n  \"error\": {\n    \"code\": 404,\n    \"message\": \"This model models/gemini-2.5-flash is no longer available to new users. Please update your code to use models/gemini-3.8-flash for the latest features and improvements. We recommend you to use the Interactions API (https://aistudio.google.com/docs/get-",
+  "pending_cards": []
+}
