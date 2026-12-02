@@ -36,7 +36,7 @@ _THIS_DIR = Path(__file__).resolve().parent
 if str(_THIS_DIR) not in sys.path:
     sys.path.insert(0, str(_THIS_DIR))
 
-from config import DIFFICULTIES, MODES, load_config
+from config import DIFFICULTIES, MODES, FactoryConfig
 from quality_filter import (
     QuestionQualityFilter,
     check_suggestion_safety,
@@ -327,7 +327,7 @@ def main() -> int:
     parser.add_argument("--dry-run", action="store_true", help="RTDB ve disk yazmadan test et")
     args = parser.parse_args()
 
-    cfg = load_config()
+    cfg = FactoryConfig.from_env()
     repo_root = cfg.repo_root
     existing_cards, latest_version = _load_existing_cards(repo_root)
     next_version = latest_version + 1
