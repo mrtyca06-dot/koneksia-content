@@ -41,6 +41,63 @@ _WORD_BOUNDARY_CACHE = [
     re.compile(rf"(?<!\w){re.escape(word)}(?!\w)", re.IGNORECASE)
     for word in _BANNED_WORDS
 ]
+_POLITICAL_BANNED_WORDS: frozenset[str] = frozenset(
+    {
+        # Endonezya & genel siyaset / hassas politik konular
+        "politik",
+        "partai",
+        "pemilu",
+        "pilpres",
+        "pilkada",
+        "caleg",
+        "presiden",
+        "wapres",
+        "menteri",
+        "dpr",
+        "mpr",
+        "kpk",
+        "korupsi",
+        "rezim",
+        "demo",
+        "unjuk rasa",
+        "pki",
+        "komunis",
+        "radikal",
+        "teroris",
+        "penistaan",
+        "kafir",
+        "sara",
+        # Turkiye & uluslararasi siyaset / catisma
+        "siyaset",
+        "siyasi",
+        "seçim",
+        "secim",
+        "hükümet",
+        "hukumet",
+        "muhalefet",
+        "cumhurbaşkanı",
+        "cumhurbaskani",
+        "başbakan",
+        "basbakan",
+        "milletvekili",
+        "meclis",
+        "darbe",
+        "terör",
+        "teror",
+        "israil",
+        "israel",
+        "filistin",
+        "palestina",
+        "gaza",
+        "savaş",
+        "savas",
+        "perang",
+    }
+)
+_POLITICAL_BOUNDARY_CACHE = [
+    re.compile(rf"(?<!\w){re.escape(word)}(?!\w)", re.IGNORECASE)
+    for word in _POLITICAL_BANNED_WORDS
+]
 _NON_ALNUM = re.compile(r"[^a-z0-9çğıöşü\s]+", re.IGNORECASE)
 _MULTI_SPACE = re.compile(r"\s+")
 
@@ -58,6 +115,21 @@ def contains_banned_content(text: str) -> bool:
     if _URL_PATTERN.search(text):
         return True
     return any(pattern.search(text) for pattern in _WORD_BOUNDARY_CACHE)
+
+
+def contains_political_content(text: str) -> bool:
+    return any(pattern.search(text) for pattern in _POLITICAL_BOUNDARY_CACHE)
+
+
+def check_suggestion_safety(text: str) -> tuple[bool, str]:
+    """Kullanici soru onerisi icin kufur/NSFW/URL + politik/siyasi konu kontrolu."""
+    if _URL_PATTERN.search(text):
+        return False, "url_or_handle"
+    if any(pattern.search(text) for pattern in _WORD_BOUNDARY_CACHE):
+        return False, "profanity_or_nsfw"
+    if contains_political_content(text):
+        return False, "political_or_sensitive"
+    return True, "ok"
 
 
 def similarity_score(a_norm: str, b_norm: str) -> float:
