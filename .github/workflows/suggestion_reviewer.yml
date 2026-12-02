@@ -1,0 +1,56 @@
+name: Koneksia Premium Suggestion Auto-Reviewer
+
+on:
+  schedule:
+    # Her 4 saatte bir bekleyen Premium soru onerilerini otomatik inceler ($0 maliyet).
+    - cron: "0 */4 * * *"
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Dry-run (RTDB ve CDN yazmadan test)"
+        required: false
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+jobs:
+  review-suggestions:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      - name: Depoyu cek
+        uses: actions/checkout@v4
+
+      - name: Python 3.11 kur
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Premium soru onerilerini incele ve arsivle
+        env:
+          FIREBASE_DATABASE_URL: ${{ vars.FIREBASE_DATABASE_URL || 'https://koneksia-live-default-rtdb.asia-southeast1.firebasedatabase.app' }}
+          FIREBASE_DATABASE_SECRET: ${{ secrets.FIREBASE_DATABASE_SECRET }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_MODEL: ${{ vars.GEMINI_MODEL || 'gemini-3.1-flash-lite' }}
+          CDN_BASE_URL: ${{ vars.CDN_BASE_URL || format('https://raw.githubusercontent.com/{0}/main/content_cdn', github.repository) }}
+        run: |
+          if [ "${{ github.event.inputs.dry_run }}" = "true" ]; then
+            python tool/question_factory/suggestion_reviewer.py --dry-run
+          else
+            python tool/question_factory/suggestion_reviewer.py
+          fi
+
+      - name: Onaylanan soru paketini CDN'e kaydet
+        run: |
+          git config user.name "koneksia-question-bot"
+          git config user.email "bot@koneksia.app"
+          git add content_cdn/
+          if ! git diff --cached --quiet; then
+            git commit -m "chore(content): onaylanan premium soru onerileri arsive eklendi"
+            git push
+          else
+            echo "Arsive eklenecek yeni onayli oneri yok."
+          fi
