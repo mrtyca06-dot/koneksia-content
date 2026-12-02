@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import inspect
 import json
 import random
 import sys
@@ -26,6 +27,7 @@ from gemini_client import GeminiApiError, GeminiQuestionClient
 from notifier import EmailNotifier
 from quality_filter import QuestionQualityFilter
 from state_watchdog import StateWatchdog, WatchdogTimeoutError
+from viral_trends import EVERGREEN_ID_VIRAL_TOPICS, fetch_indonesian_viral_topics
 
 
 def _load_json_safe(path: Path) -> dict[str, Any]:
@@ -184,8 +186,27 @@ def run_factory(
     q_filter = QuestionQualityFilter(existing_cards + state.pending_cards)
     ai_client = client or GeminiQuestionClient(config)
 
+    viral_topics: list[str] = []
+    if config.enable_live_viral_trends and config.viral_batch_ratio > 0:
+        if dry_run or client is not None:
+            viral_topics = list(EVERGREEN_ID_VIRAL_TOPICS)
+        else:
+            viral_topics = fetch_indonesian_viral_topics(
+                max_items=12,
+                timeout_seconds=min(12, config.api_timeout_seconds),
+            )
+            print(f"[Factory] Canli Endonezya viral gundem hazir: {len(viral_topics)} konu", flush=True)
+
+    client_accepts_viral = False
+    try:
+        sig = inspect.signature(ai_client.generate_batch)
+        client_accepts_viral = "viral_topic" in sig.parameters
+    except (TypeError, ValueError):
+        client_accepts_viral = False
+
     consecutive_failures = 0
     seq_counter = len(state.pending_cards)
+    batch_counter = 0
 
     try:
         while len(state.pending_cards) < config.target_questions_per_run:
@@ -196,6 +217,14 @@ def run_factory(
             remaining_needed = config.target_questions_per_run - len(state.pending_cards)
             batch_count = min(config.batch_size, remaining_needed)
             sub_theme = random.choice(SUB_THEMES)
+
+            # Oranli olarak bazi turlarda canli Endonezya viral konularindan esprili/sarkastik sorular uret.
+            selected_viral_topic: str | None = None
+            if viral_topics and config.viral_batch_ratio > 0:
+                stride = max(1, round(1.0 / config.viral_batch_ratio))
+                if batch_counter % stride == 0:
+                    selected_viral_topic = viral_topics[(batch_counter // stride) % len(viral_topics)]
+            batch_counter += 1
 
             recent_examples = [
                 str(c.get("template_text", ""))
@@ -208,18 +237,21 @@ def run_factory(
                     raw_batch = _generate_dry_run_batch(
                         mode=mode,
                         difficulty=difficulty,
-                        sub_theme=sub_theme,
+                        sub_theme=selected_viral_topic or sub_theme,
                         count=batch_count,
                         seed_offset=seq_counter + state.total_generated_lifetime,
                     )
                 else:
-                    raw_batch = ai_client.generate_batch(
-                        mode=mode,
-                        difficulty=difficulty,
-                        sub_theme=sub_theme,
-                        count=batch_count,
-                        recent_examples=recent_examples,
-                    )
+                    gen_kwargs: dict[str, Any] = {
+                        "mode": mode,
+                        "difficulty": difficulty,
+                        "sub_theme": sub_theme,
+                        "count": batch_count,
+                        "recent_examples": recent_examples,
+                    }
+                    if client_accepts_viral and selected_viral_topic:
+                        gen_kwargs["viral_topic"] = selected_viral_topic
+                    raw_batch = ai_client.generate_batch(**gen_kwargs)
                 consecutive_failures = 0
             except GeminiApiError as exc:
                 consecutive_failures += 1

@@ -77,6 +77,7 @@ class GeminiQuestionClient:
         sub_theme: str,
         count: int,
         recent_examples: list[str],
+        viral_topic: str | None = None,
     ) -> list[dict[str, Any]]:
         if not self._config.gemini_api_key:
             raise GeminiApiError("GEMINI_API_KEY ortam degiskeni tanimli degil.")
@@ -87,6 +88,7 @@ class GeminiQuestionClient:
             sub_theme=sub_theme,
             count=count,
             recent_examples=recent_examples,
+            viral_topic=viral_topic,
         )
         payload = {
             "contents": [{"parts": [{"text": prompt}]}],
@@ -229,8 +231,18 @@ class GeminiQuestionClient:
         sub_theme: str,
         count: int,
         recent_examples: list[str],
+        viral_topic: str | None = None,
     ) -> str:
         examples_block = "\n".join(f"- {ex}" for ex in recent_examples[:8])
+        viral_block = ""
+        if viral_topic and viral_topic.strip():
+            viral_block = f"""
+- GUNCEL ENDONEZYA VIRAL GUNDEM TEMASI: "{viral_topic.strip()}"
+- Esprili & Sarkastik Ton Kurallari (COK ONEMLI):
+  1. Sorulari bu guncel Endonezya viral konusundan ilham alarak, zeki, esprili ve hafif sarkastik (sindiran halus / humor sarkas tipis ala netizen Indonesia) bir dille yaz; okuyanlari guldursun ve hemen sohbet baslatsin.
+  2. Konuyu gunluk iliski/arkadaslik/hayat senaryolarina bagla (orn. "Kalau pasanganmu/temanmu..." veya "Menurut kamu...").
+  3. Asla hakaret, iftira, nefret soylemi, parti kavgasi veya trajediyle dalga gecme OLMASIN — %100 Google Play uyumlu, zeki ve sicak mizah olsun.
+"""
         return f"""
 Sen Endonezya'da cok populer olan "Koneksia" adli sosyal sohbet kart oyunu icin soru yazarisin.
 Asagidaki kurallara %100 uyarak TAM OLARAK {count} adet YEPYENI ve OZGUN kart sorusu uret:
@@ -238,7 +250,7 @@ Asagidaki kurallara %100 uyarak TAM OLARAK {count} adet YEPYENI ve OZGUN kart so
 - Mod: {_MODE_DESCRIPTIONS.get(mode, mode)}
 - Zorluk: {_DIFFICULTY_DESCRIPTIONS.get(difficulty, difficulty)}
 - Bugunun Alt Temasi: {sub_theme}
-- Dil Kurallari:
+{viral_block}- Dil Kurallari:
   1. `template_text`: Dogal Endonezya konusma dili (Bahasa Indonesia santai/gaul — aku/kamu veya lo/gue dengeli, kesinlikle robotik ceviri gibi durmayan, akici).
   2. `template_text_tr`: Ayni sorunun dogal Turkce karsiligi.
   3. `regional_tag`: "umum" veya uygun ise "jaksel".
