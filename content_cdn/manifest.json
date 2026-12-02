@@ -1,16 +1,6 @@
 {
-  "version": 11,
-  "updated_at": "2026-12-02T17:44:28Z",
-  "delta_url": "https://raw.githubusercontent.com/mrtyca06-dot/koneksia-content/main/content_cdn/packs/delta_v11.json",
-  "checksum": "31b0224b5039f65b82d780e07f34b30dee439fbe9792ac2b72ff9746d17a4b32",
-  "latest_version": 2,
-  "packs": [
-    {
-      "version": 2,
-      "url": "https://raw.githubusercontent.com/mrtyca06-dot/koneksia-content/main/content_cdn/packs/delta_v2.json",
-      "checksum": "b0fb6c8662f6f0440249a912f0e6e8946cfc2794b9a37bd2c21a1e4324397d6a",
-      "card_count": 1,
-      "source": "premium_user_suggestions"
-    }
-  ]
+  "version": 12,
+  "updated_at": "2026-12-02T21:48:25Z",
+  "delta_url": "https://raw.githubusercontent.com/mrtyca06-dot/koneksia-content/main/content_cdn/packs/delta_v12.json",
+  "checksum": "11b841dfa17ffb45ccaf245b6647e5820d494d514cc31d71993e1b7fadb8fc05"
 }
