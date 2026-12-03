@@ -121,14 +121,65 @@ def contains_political_content(text: str) -> bool:
     return any(pattern.search(text) for pattern in _POLITICAL_BOUNDARY_CACHE)
 
 
+_TURKISH_DIACRITICS = re.compile(r"[çğıİöşüÇĞÖŞÜ]")
+_TURKISH_UNAMBIGUOUS_WORDS: frozenset[str] = frozenset(
+    {
+        "sence", "bence", "hangi", "hangisi", "nasil", "neden", "niye", "nicin",
+        "kimin", "kime", "senin", "benim", "bizim", "sizin", "olarak", "oldu",
+        "olur", "olsa", "olsun", "degil", "evet", "hayir", "belki", "cok",
+        "daha", "icin", "gibi", "kadar", "sonra", "once", "simdi", "bugun",
+        "yarin", "gercekten", "kesinlikle", "hayatinda", "arkadas", "sevgili",
+        "evlilik", "iliski", "soru", "cevap", "hayalin", "pisman", "mutlu",
+        "uzgun", "komik", "guzel", "kotu", "misin", "musun", "nedir", "nerede",
+        "nereye", "dikkatini", "ceken", "vucudumda",
+    }
+)
+_ENGLISH_STOPWORDS: frozenset[str] = frozenset(
+    {
+        "what", "which", "where", "when", "would", "could", "should",
+        "have", "your", "you", "the", "about", "most", "ever", "never",
+        "really", "think",
+    }
+)
+_INDONESIAN_MARKERS: frozenset[str] = frozenset(
+    {
+        "apa", "siapa", "kapan", "dimana", "kenapa", "mengapa", "bagaimana",
+        "gimana", "kamu", "kau", "lu", "lo", "gue", "gw", "aku", "kita",
+        "kami", "kalian", "mereka", "yang", "yg", "dan", "atau", "tapi",
+        "kalau", "kalo", "sama", "buat", "untuk", "dari", "dengan", "bisa",
+        "pernah", "paling", "banget", "bgt", "nggak", "enggak", "gak", "ga",
+        "tidak", "bukan", "udah", "sudah", "belum", "lagi", "aja", "dong",
+        "sih", "nih", "yuk", "coba", "ceritain", "pilih", "lebih", "suka",
+        "bikin", "hal", "menurutmu", "menurut", "misalnya", "pasangan",
+        "teman", "sahabat", "pacar", "gebetan", "mantan",
+    }
+)
+
+
+def is_indonesian_question(text: str) -> bool:
+    """Soru onerisinin Bahasa Indonesia dilinde olup olmadigini kontrol eder."""
+    if _TURKISH_DIACRITICS.search(text):
+        return False
+    tokens = re.findall(r"[a-z]+", text.lower())
+    if any(tok in _TURKISH_UNAMBIGUOUS_WORDS for tok in tokens):
+        return False
+    en_hits = sum(1 for tok in tokens if tok in _ENGLISH_STOPWORDS)
+    id_hits = sum(1 for tok in tokens if tok in _INDONESIAN_MARKERS)
+    if en_hits >= 2 and id_hits == 0:
+        return False
+    return True
+
+
 def check_suggestion_safety(text: str) -> tuple[bool, str]:
-    """Kullanici soru onerisi icin kufur/NSFW/URL + politik/siyasi konu kontrolu."""
+    """Kullanici soru onerisi icin dil (sadece ID) + kufur/NSFW/URL + politik kontrol."""
     if _URL_PATTERN.search(text):
         return False, "url_or_handle"
     if any(pattern.search(text) for pattern in _WORD_BOUNDARY_CACHE):
         return False, "profanity_or_nsfw"
     if contains_political_content(text):
         return False, "political_or_sensitive"
+    if not is_indonesian_question(text):
+        return False, "non_indonesian_language"
     return True, "ok"
 
 

@@ -206,7 +206,15 @@ def run_factory(
 
     consecutive_failures = 0
     seq_counter = len(state.pending_cards)
-    batch_counter = 0
+    viral_target = (
+        int(config.target_questions_per_run * config.viral_batch_ratio + 1e-9)
+        if (viral_topics and config.viral_batch_ratio > 0 and (dry_run or client_accepts_viral))
+        else 0
+    )
+    normal_target = max(0, config.target_questions_per_run - viral_target)
+    viral_generated = 0
+    normal_generated = len(state.pending_cards)
+    viral_topic_cursor = 0
 
     try:
         while len(state.pending_cards) < config.target_questions_per_run:
@@ -215,16 +223,21 @@ def run_factory(
             bucket_idx = state.last_bucket_index % len(BUCKETS)
             mode, difficulty = BUCKETS[bucket_idx]
             remaining_needed = config.target_questions_per_run - len(state.pending_cards)
-            batch_count = min(config.batch_size, remaining_needed)
             sub_theme = random.choice(SUB_THEMES)
 
-            # Oranli olarak bazi turlarda canli Endonezya viral konularindan esprili/sarkastik sorular uret.
+            # Hedefin tam %25'i (40 soruda 10 soru) Endonezya viral gundeminden,
+            # kalan %75'i (30 soru) normal temalardan uretilir.
             selected_viral_topic: str | None = None
-            if viral_topics and config.viral_batch_ratio > 0:
-                stride = max(1, round(1.0 / config.viral_batch_ratio))
-                if batch_counter % stride == 0:
-                    selected_viral_topic = viral_topics[(batch_counter // stride) % len(viral_topics)]
-            batch_counter += 1
+            normal_remaining = max(0, normal_target - normal_generated)
+            viral_remaining = max(0, viral_target - viral_generated)
+            if normal_remaining > 0:
+                batch_count = min(config.batch_size, remaining_needed, normal_remaining)
+            elif viral_remaining > 0 and viral_topics:
+                selected_viral_topic = viral_topics[viral_topic_cursor % len(viral_topics)]
+                viral_topic_cursor += 1
+                batch_count = min(config.batch_size, remaining_needed, viral_remaining)
+            else:
+                batch_count = min(config.batch_size, remaining_needed)
 
             recent_examples = [
                 str(c.get("template_text", ""))
@@ -278,6 +291,11 @@ def run_factory(
                     accepted_in_batch += 1
                 else:
                     print(f"[Factory] Kart elendi ({mode}/{difficulty}): {reason}")
+
+            if selected_viral_topic is not None:
+                viral_generated += accepted_in_batch
+            else:
+                normal_generated += accepted_in_batch
 
             # Kaldigi kategoriyi bir sonraki tura ilerlet ve aninda diske yaz (checkpoint!).
             state.last_bucket_index = (bucket_idx + 1) % len(BUCKETS)

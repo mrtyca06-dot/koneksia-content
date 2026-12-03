@@ -132,7 +132,7 @@ class FactoryConfig:
     mail_webhook_url: str = ""
     mail_webhook_token: str = ""
     enable_live_viral_trends: bool = True
-    viral_batch_ratio: float = 0.35
+    viral_batch_ratio: float = 0.25
 
     @classmethod
     def from_env(cls, repo_root: Path | None = None) -> "FactoryConfig":
@@ -167,5 +167,5 @@ class FactoryConfig:
             mail_webhook_url=os.getenv("MAIL_WEBHOOK_URL", "").strip(),
             mail_webhook_token=os.getenv("MAIL_WEBHOOK_TOKEN", "").strip(),
             enable_live_viral_trends=_env_bool("ENABLE_LIVE_VIRAL_TRENDS", True),
-            viral_batch_ratio=max(0.0, min(1.0, _env_float("VIRAL_BATCH_RATIO", 0.35))),
+            viral_batch_ratio=max(0.0, min(1.0, _env_float("VIRAL_BATCH_RATIO", 0.25))),
         )

@@ -95,6 +95,7 @@ def _review_with_gemini(
         f"Mode: {mode} | Difficulty: {difficulty} | Input language: {language}\n"
         f"User submitted question: {json.dumps(question_text, ensure_ascii=False)}\n\n"
         "REJECT if the question contains ANY of:\n"
+        "- NOT written in Bahasa Indonesia (currently ONLY Bahasa Indonesia user questions are accepted; REJECT Turkish, English-only, or other languages)\n"
         "- Profanity, insults, bullying, hate speech, harassment\n"
         "- Sexual/NSFW/explicit content\n"
         "- Politics, political parties, politicians, elections, government criticism, war, religious conflict (SARA)\n"
@@ -141,7 +142,10 @@ def _load_existing_cards(repo_root: Path) -> tuple[list[dict[str, Any]], int]:
     latest_version = 1
     if manifest_path.exists():
         manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
-        latest_version = int(manifest.get("latest_version", 1))
+        latest_version = max(
+            int(manifest.get("version", 1)),
+            int(manifest.get("latest_version", 1)),
+        )
 
     packs_dir = cdn_dir / "packs"
     if packs_dir.exists():
@@ -182,13 +186,17 @@ def _publish_approved_cards(
             "packs": [],
         }
 
+    pack_url = f"{cdn_base_url.rstrip('/')}/packs/{pack_filename}"
+    manifest["version"] = next_version
     manifest["latest_version"] = next_version
+    manifest["delta_url"] = pack_url
+    manifest["checksum"] = checksum
     manifest["updated_at"] = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
     packs = list(manifest.get("packs") or [])
     packs.append(
         {
             "version": next_version,
-            "url": f"{cdn_base_url.rstrip('/')}/packs/{pack_filename}",
+            "url": pack_url,
             "checksum": checksum,
             "card_count": len(new_cards),
             "source": "premium_user_suggestions",
