@@ -2,8 +2,10 @@ name: Koneksia AI Question Factory
 
 on:
   schedule:
-    # Her gun UTC 20:00 (Endonezya WIB 03:00 / Turkiye 23:00) otomatik calisir.
-    - cron: "0 20 * * *"
+    # Her gun UTC 19:17 (Endonezya WIB 02:17 / Turkiye 22:17) otomatik calisir.
+    # Not: GitHub Actions'ta tam saat basi (:00) kuyrugu ~1.5-2 saat gecikme yaptigi
+    # icin yogun olmayan :17 dakikasi secilmistir.
+    - cron: "17 19 * * *"
   workflow_dispatch:
     inputs:
       target_questions:
@@ -42,7 +44,7 @@ jobs:
           TARGET_QUESTIONS_PER_RUN: ${{ github.event.inputs.target_questions || '40' }}
           BATCH_SIZE: "8"
           ENABLE_LIVE_VIRAL_TRENDS: ${{ vars.ENABLE_LIVE_VIRAL_TRENDS || 'true' }}
-          VIRAL_BATCH_RATIO: ${{ vars.VIRAL_BATCH_RATIO || '0.35' }}
+          VIRAL_BATCH_RATIO: ${{ vars.VIRAL_BATCH_RATIO || '0.25' }}
           API_TIMEOUT_SECONDS: "45"
           MAX_RUN_SECONDS: "300"
           STALE_LOCK_SECONDS: "900"
