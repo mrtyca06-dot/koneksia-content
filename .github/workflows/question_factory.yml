@@ -11,7 +11,7 @@ on:
       target_questions:
         description: "Bu calismada uretilecek soru sayisi"
         required: false
-        default: "40"
+        default: "140"
       dry_run:
         description: "Dry-run (API cagirmadan test)"
         required: false
@@ -41,10 +41,10 @@ jobs:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GEMINI_MODEL: ${{ vars.GEMINI_MODEL || 'gemini-3.8-flash' }}
           GEMINI_FALLBACK_MODELS: ${{ vars.GEMINI_FALLBACK_MODELS || 'gemini-3.1-flash-lite,gemini-3.5-flash-lite,gemini-3.8-flash-lite' }}
-          TARGET_QUESTIONS_PER_RUN: ${{ github.event.inputs.target_questions || '40' }}
-          BATCH_SIZE: "8"
-          ENABLE_LIVE_VIRAL_TRENDS: ${{ vars.ENABLE_LIVE_VIRAL_TRENDS || 'true' }}
-          VIRAL_BATCH_RATIO: ${{ vars.VIRAL_BATCH_RATIO || '0.25' }}
+          TARGET_QUESTIONS_PER_RUN: ${{ github.event.inputs.target_questions || '140' }}
+          BATCH_SIZE: "10"
+          ENABLE_LIVE_VIRAL_TRENDS: ${{ vars.ENABLE_LIVE_VIRAL_TRENDS || 'false' }}
+          VIRAL_BATCH_RATIO: ${{ vars.VIRAL_BATCH_RATIO || '0.0' }}
           API_TIMEOUT_SECONDS: "45"
           MAX_RUN_SECONDS: "300"
           STALE_LOCK_SECONDS: "900"
