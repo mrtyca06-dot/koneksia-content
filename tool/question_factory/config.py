@@ -131,8 +131,8 @@ class FactoryConfig:
     gemini_fallback_models: tuple[str, ...] = DEFAULT_FALLBACK_MODELS
     mail_webhook_url: str = ""
     mail_webhook_token: str = ""
-    enable_live_viral_trends: bool = True
-    viral_batch_ratio: float = 0.25
+    enable_live_viral_trends: bool = False
+    viral_batch_ratio: float = 0.0
 
     @classmethod
     def from_env(cls, repo_root: Path | None = None) -> "FactoryConfig":
@@ -148,8 +148,8 @@ class FactoryConfig:
             gemini_api_key=os.getenv("GEMINI_API_KEY", "").strip(),
             gemini_model=os.getenv("GEMINI_MODEL", "gemini-3.8-flash").strip() or "gemini-3.8-flash",
             gemini_fallback_models=_env_csv("GEMINI_FALLBACK_MODELS", DEFAULT_FALLBACK_MODELS),
-            target_questions_per_run=max(1, _env_int("TARGET_QUESTIONS_PER_RUN", 40)),
-            batch_size=max(1, min(20, _env_int("BATCH_SIZE", 8))),
+            target_questions_per_run=max(1, _env_int("TARGET_QUESTIONS_PER_RUN", 140)),
+            batch_size=max(1, min(20, _env_int("BATCH_SIZE", 10))),
             api_timeout_seconds=max(10, _env_int("API_TIMEOUT_SECONDS", 45)),
             max_run_seconds=max(30, _env_int("MAX_RUN_SECONDS", 300)),
             stale_lock_seconds=max(60, _env_int("STALE_LOCK_SECONDS", 900)),
@@ -166,6 +166,6 @@ class FactoryConfig:
             notify_on_success=_env_bool("NOTIFY_ON_SUCCESS", True),
             mail_webhook_url=os.getenv("MAIL_WEBHOOK_URL", "").strip(),
             mail_webhook_token=os.getenv("MAIL_WEBHOOK_TOKEN", "").strip(),
-            enable_live_viral_trends=_env_bool("ENABLE_LIVE_VIRAL_TRENDS", True),
-            viral_batch_ratio=max(0.0, min(1.0, _env_float("VIRAL_BATCH_RATIO", 0.25))),
+            enable_live_viral_trends=_env_bool("ENABLE_LIVE_VIRAL_TRENDS", False),
+            viral_batch_ratio=max(0.0, min(1.0, _env_float("VIRAL_BATCH_RATIO", 0.0))),
         )
