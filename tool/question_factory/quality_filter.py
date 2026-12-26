@@ -8,6 +8,7 @@ from difflib import SequenceMatcher
 from typing import Any
 
 from config import DIFFICULTIES, MODES
+from fast_dedup import FastQuestionDeduplicator
 
 # URL/link veya uygunsuz icerik engelleme (TR + ID + EN temel filtre).
 _URL_PATTERN = re.compile(r"(https?://|www\.|\.[a-z]{2,4}/|@\w+)", re.IGNORECASE)
@@ -214,7 +215,13 @@ class QuestionQualityFilter:
         self._threshold = similarity_threshold
         self._existing_ids: set[str] = set()
         self._fingerprints: set[str] = set()
-        self._normalized_texts: list[str] = []
+        self._dedup = FastQuestionDeduplicator(
+            cosine_threshold=similarity_threshold,
+            fuzzy_threshold=max(0.76, similarity_threshold),
+            token_sort_threshold=max(0.78, similarity_threshold + 0.02),
+            char_jaccard_threshold=0.62,
+            max_candidates=30,
+        )
 
         for card in existing_cards:
             self.register_existing(card)
@@ -229,7 +236,7 @@ class QuestionQualityFilter:
                 norm = normalize_text(text)
                 if norm:
                     self._fingerprints.add(text_fingerprint(text))
-                    self._normalized_texts.append(norm)
+        self._dedup.register(card)
 
     def validate_and_normalize(
         self,
@@ -262,16 +269,13 @@ class QuestionQualityFilter:
         if contains_banned_content(text_id) or contains_banned_content(text_tr):
             return None, "Yasakli kelime veya URL tespit edildi"
 
-        norm_id = normalize_text(text_id)
-        norm_tr = normalize_text(text_tr)
         if text_fingerprint(text_id) in self._fingerprints or text_fingerprint(text_tr) in self._fingerprints:
             return None, "Birebir ayni soru daha once uretilmis"
 
-        for existing_norm in self._normalized_texts:
-            if similarity_score(norm_id, existing_norm) >= self._threshold:
-                return None, "Mevcut bir soruya cok benziyor (ID)"
-            if similarity_score(norm_tr, existing_norm) >= self._threshold:
-                return None, "Mevcut bir soruya cok benziyor (TR)"
+        match = self._dedup.check({"id": card_id, "template_text": text_id, "template_text_tr": text_tr})
+        if match is not None:
+            lang_tag = "ID" if match.lang == "id" else "TR"
+            return None, f"Mevcut bir soruya cok benziyor ({lang_tag})"
 
         tier = "bold_premium" if expected_difficulty == "dare" else "standard"
         card = {
